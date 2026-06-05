@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Materi Belajar – Sejarah-Mu</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ====================================================
+       Style tambahan khusus belajar.html
+    ==================================================== */
+
+    /* Pastikan body tidak punya padding/margin atas */
+    html, body { margin: 0; padding: 0; }
+
+    /* Wrapper topbar + konten */
+    .lms-page {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Topbar tetap di atas */
+    .lms-topbar {
+      flex-shrink: 0;
+      height: 56px;
+      background: var(--primary-dark);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      z-index: 100;
+    }
+    .lms-topbar-inner {
+      width: 100%;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .lms-back-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--accent);
+      font-family: 'Trebuchet MS', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .lms-back-btn:hover { opacity: 0.75; }
+
+    .sidebar-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: 'Trebuchet MS', sans-serif;
+    }
+
+    /* Baris isi: sidebar + konten, mengisi sisa tinggi */
+    .lms-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;   /* anak yang scroll, bukan wrapper */
+    }
+
+    /* Sidebar – scroll mandiri */
+    .lms-sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--primary-dark);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Area konten – scroll mandiri */
+    .lms-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 40px 60px;
+    }
+
+    /* ---- Sidebar Header ---- */
+    .sidebar-header {
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .sidebar-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-family: 'Trebuchet MS', sans-serif;
+      margin-bottom: 3px;
+    }
+    .sidebar-subtitle { font-size: 0.76rem; color: var(--text-muted); }
+
+    /* ---- Progress Widget ---- */
+    .progress-widget {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(245,197,24,0.03);
+      flex-shrink: 0;
+    }
+    .progress-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: 'Trebuchet MS', sans-serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .progress-pct { font-size: 1rem; font-weight: 900; }
+    .progress-track {
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      height: 7px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent-light));
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+    .progress-done-text { font-size: 0.7rem; color: var(--text-muted); }
+
+    /* ---- Bab & Sub-bab ---- */
+    .bab-item { border-bottom: 1px solid var(--border); }
+    .bab-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-body);
+      font-family: 'Trebuchet MS', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: left;
+      transition: all 0.2s;
+    }
+    .bab-toggle:hover,
+    .bab-toggle.active { background: rgba(245,197,24,0.08); color: var(--accent); }
+    .bab-toggle .arrow { font-size: 0.6rem; transition: transform 0.25s; margin-left: 6px; flex-shrink: 0; }
+    .bab-toggle.open .arrow { transform: rotate(90deg); }
+
+    .subbab-list {
+      display: none;
+      flex-direction: column;
+      background: rgba(0,0,0,0.12);
+      padding-bottom: 4px;
+    }
+    .subbab-list.open { display: flex; }
+
+    .subbab-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px 8px 28px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      background: none;
+      text-align: left;
+      font-family: Georgia, serif;
+      width: 100%;
+    }
+    .subbab-link:hover   { color: var(--accent); background: rgba(245,197,24,0.05); }
+    .subbab-link.active  { color: var(--accent); font-weight: 700; background: rgba(245,197,24,0.08); }
+    .subbab-link .done-icon { font-size: 0.65rem; margin-left: auto; color: #4caf50; flex-shrink: 0; }
+
+    /* Tombol reset di bawah sidebar */
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .reset-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid rgba(255,80,80,0.35);
+      color: rgba(255,130,130,0.8);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      font-family: 'Trebuchet MS', sans-serif;
+      transition: all 0.2s;
+    }
+    .reset-btn:hover { background: rgba(255,80,80,0.1); }
+
+    /* ---- Area Konten ---- */
+    .content-panel { display: none; }   /* semua tersembunyi default */
+
+    /* Tombol Tandai Selesai */
+    .mark-done-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .mark-done-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(76,175,80,0.1);
+      color: #4caf50;
+      border: 2px solid rgba(76,175,80,0.45);
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-family: 'Trebuchet MS', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mark-done-btn:hover   { background: rgba(76,175,80,0.2); }
+    .mark-done-btn.done    { opacity: 0.7; cursor: default; }
+    .mark-done-hint        { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Breadcrumb */
+    .breadcrumb { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 16px; font-family: 'Trebuchet MS', sans-serif; }
+    .breadcrumb span { color: var(--accent); }
+
+    /* Judul & subjudul konten */
+    .content-title    { font-size: 1.7rem; color: var(--text-main); margin-bottom: 6px; }
+    .content-subtitle { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+
+    /* Blok paragraf */
+    .materi-block p  { font-size: 0.96rem; line-height: 1.85; color: var(--text-body); margin-bottom: 14px; }
+
+    /* Gambar materi */
+    .materi-img {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 18px 0;
+      background: var(--bg-alt);
+    }
+    .materi-img img { width: 100%; height: auto; display: block; }
+    .materi-img figcaption { padding: 7px 14px; font-size: 0.75rem; color: var(--text-muted); font-style: italic; text-align: center; }
+
+    /* Grid gambar */
+    .materi-img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .materi-img-grid .materi-img { margin: 0; }
+
+    /* Kotak info */
+    .info-box {
+      background: rgba(245,197,24,0.06);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+    }
+    .info-box p { margin: 0 !important; font-size: 0.92rem; }
+
+    /* Area aksi (kuis/video/game) */
+    .aksi-area {
+      margin-top: 20px;
+      padding: 18px 20px;
+      background: rgba(245,197,24,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .aksi-area-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-family: 'Trebuchet MS', sans-serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      width: 100%;
+      margin-bottom: 4px;
+    }
+
+    /* Tombol kuis */
+    .kuis-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--accent); color: var(--primary-dark);
+      padding: 10px 22px; border-radius: 999px;
+      font-family: 'Trebuchet MS', sans-serif; font-weight: 700; font-size: 0.9rem;
+      transition: all 0.2s; text-decoration: none; border: none; cursor: pointer;
+    }
+    .kuis-btn:hover { background: var(--accent-light); transform: translateY(-2px); }
+
+    /* Tombol video */
+    .video-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,50,50,0.12); color: #ff7070;
+      border: 2px solid rgba(255,50,50,0.35);
+      padding: 10px 22px; border-radius: 999px;
+      font-family: 'Trebuchet MS', sans-serif; font-weight: 700; font-size: 0.9rem;
+      transition: all 0.2s; text-decoration: none;
+    }
+    .video-btn:hover { background: rgba(255,50,50,0.22); transform: translateY(-2px); }
+
+    /* Kotak game akhir bab */
+    .end-of-bab-box {
+      background: linear-gradient(135deg, rgba(245,197,24,0.07), rgba(13,43,107,0.5));
+      border: 2px solid rgba(245,197,24,0.38);
+      border-radius: 16px;
+      padding: 30px;
+      margin-top: 32px;
+      text-align: center;
+    }
+    .end-of-bab-box h3 { font-size: 1.1rem; color: var(--accent); margin-bottom: 8px; }
+    .end-of-bab-box p  { font-size: 0.88rem; color: var(--text-body); margin-bottom: 18px; }
+    .end-of-bab-box .btn-group { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+    /* Tombol game */
+    .game-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: transparent; color: var(--accent);
+      border: 2px solid var(--accent);
+      padding: 10px 26px; border-radius: 999px;
+      font-family: 'Trebuchet MS', sans-serif; font-weight: 700; font-size: 0.9rem;
+      transition: all 0.2s; text-decoration: none;
+    }
+    .game-btn:hover { background: rgba(245,197,24,0.12); transform: translateY(-2px); }
+
+    /* Halaman selamat datang */
+    .welcome-box { text-align: center; padding: 60px 20px; }
+    .welcome-box .big-icon { font-size: 5rem; margin-bottom: 18px; }
+    .welcome-box h2 { font-size: 1.7rem; margin-bottom: 12px; }
+    .welcome-box p  { font-size: 1rem; color: var(--text-body); max-width: 480px; margin: 0 auto 26px; }
+
+    /* ---- Responsive Mobile ---- */
+    @media (max-width: 860px) {
+      .lms-body { flex-direction: column; overflow: visible; }
+
+      .lms-sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s ease;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .lms-sidebar.open { max-height: 1800px; overflow-y: auto; }
+
+      .lms-content {
+        overflow-y: visible;
+        height: auto;
+        padding: 22px 18px 60px;
+      }
+
+      /* Halaman bisa scroll normal di mobile */
+      .lms-page { height: auto; overflow: visible; }
+      body, html { height: auto; overflow: auto; }
+
+      .sidebar-toggle { display: block; }
+    }
+
+    @media (max-width: 480px) {
+      .lms-content { padding: 16px 14px 60px; }
+      .content-title { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="lms-page">
+
+  <!-- =============================================
+       TOPBAR
+  ============================================= -->
+  <div class="lms-topbar">
+    <div class="lms-topbar-inner">
+      <a href="index.html" class="lms-back-btn">← Beranda</a>
+      <span style="font-family:'Trebuchet MS',sans-serif;font-weight:700;color:var(--accent);font-size:1rem;">
+        ☀️ Sejarah-Mu
+      </span>
+      <button class="sidebar-toggle" id="sidebarToggle">☰ Daftar Bab</button>
+    </div>
+  </div>
+
+  <!-- =============================================
+       BADAN: SIDEBAR + KONTEN
+  ============================================= -->
+  <div class="lms-body">
+
+    <!-- ==================
+         SIDEBAR
+    ================== -->
+    <aside class="lms-sidebar" id="lmsSidebar">
+
+      <div class="sidebar-header">
+        <div class="sidebar-title">Materi Belajar</div>
+        <div class="sidebar-subtitle">Sejarah Muhammadiyah untuk SD</div>
+      </div>
+
+      <!-- Progress Widget -->
+      <div class="progress-widget">
+        <div class="progress-label">
+          <span>Jejak Belajar</span>
+          <span class="progress-pct" id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-done-text" id="progressDone">0 / 17 sub-bab selesai</div>
+      </div>
+
+      <!-- BAB 1 -->
+      <div class="bab-item">
+        <button class="bab-toggle" id="toggle-bab1">
+          📖 Bab 1: Sejarah Muhammadiyah
+          <span class="arrow">▶</span>
+        </button>
+        <ul class="subbab-list" id="list-bab1">
+          <li><button class="subbab-link" data-target="panel-bab1-intro" data-subbab-id="bab1-intro">ℹ️ Pengantar Bab 1 <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab1-sub1" data-subbab-id="bab1-sub1">1.1 Latar Belakang Berdiri <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab1-sub2" data-subbab-id="bab1-sub2">1.2 Arti Muhammadiyah <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab1-sub3" data-subbab-id="bab1-sub3">1.3 Tujuan Muhammadiyah <span class="done-icon"></span></button></li>
+        </ul>
+      </div>
+
+      <!-- BAB 2 -->
+      <div class="bab-item">
+        <button class="bab-toggle" id="toggle-bab2">
+          ☀️ Bab 2: Lambang Muhammadiyah
+          <span class="arrow">▶</span>
+        </button>
+        <ul class="subbab-list" id="list-bab2">
+          <li><button class="subbab-link" data-target="panel-bab2-intro" data-subbab-id="bab2-intro">ℹ️ Pengantar Bab 2 <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab2-sub1" data-subbab-id="bab2-sub1">2.1 Matahari <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab2-sub2" data-subbab-id="bab2-sub2">2.2 Bulan &amp; Bintang <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab2-sub3" data-subbab-id="bab2-sub3">2.3 Tulisan Arab <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab2-sub4" data-subbab-id="bab2-sub4">2.4 Dua Kalimat Syahadat <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab2-sub5" data-subbab-id="bab2-sub5">2.5 Warna Hijau <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab2-sub6" data-subbab-id="bab2-sub6">2.6 Warna Putih <span class="done-icon"></span></button></li>
+        </ul>
+      </div>
+
+      <!-- BAB 3 -->
+      <div class="bab-item">
+        <button class="bab-toggle" id="toggle-bab3">
+          🏅 Bab 3: Organisasi Muhammadiyah
+          <span class="arrow">▶</span>
+        </button>
+        <ul class="subbab-list" id="list-bab3">
+          <li><button class="subbab-link" data-target="panel-bab3-intro" data-subbab-id="bab3-intro">ℹ️ Pengantar Bab 3 <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab3-sub1" data-subbab-id="bab3-sub1">3.1 Hizbul Wathan (HW) <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab3-sub2" data-subbab-id="bab3-sub2">3.2 Tapak Suci <span class="done-icon"></span></button></li>
+        </ul>
+      </div>
+
+      <!-- BAB 4 -->
+      <div class="bab-item">
+        <button class="bab-toggle" id="toggle-bab4">
+          👤 Bab 4: Pahlawan Muhammadiyah
+          <span class="arrow">▶</span>
+        </button>
+        <ul class="subbab-list" id="list-bab4">
+          <li><button class="subbab-link" data-target="panel-bab4-intro" data-subbab-id="bab4-intro">ℹ️ Pengantar Bab 4 <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab4-sub1" data-subbab-id="bab4-sub1">4.1 K.H. Ahmad Dahlan <span class="done-icon"></span></button></li>
+          <li><button class="subbab-link" data-target="panel-bab4-sub2" data-subbab-id="bab4-sub2">4.2 Siti Walidah <span class="done-icon"></span></button></li>
+        </ul>
+      </div>
+
+      <!-- Reset -->
+      <div class="sidebar-footer">
+        <button class="reset-btn" id="resetProgressBtn">🗑️ Reset Jejak Belajar</button>
+      </div>
+
+    </aside><!-- /sidebar -->
+
+    <!-- ==================
+         KONTEN UTAMA
+    ================== -->
+    <main class="lms-content" id="lmsMain">
+
+      <!-- Tombol Tandai Selesai -->
+      <div class="mark-done-wrap">
+        <button class="mark-done-btn" id="markDoneBtn">☐ Tandai Selesai</button>
+        <span class="mark-done-hint">Klik setelah selesai membaca materi ini</span>
+      </div>
+
+      <!-- ====== WELCOME ====== -->
+      <div class="content-panel" id="panel-welcome">
+        <div class="welcome-box">
+          <div class="big-icon">☀️</div>
+          <h2>Selamat Datang di Sejarah-Mu!</h2>
+          <p>Pilih bab dan sub-bab dari menu di sebelah kiri untuk mulai belajar sejarah Muhammadiyah.</p>
+        </div>
+      </div>
+
+      <!-- ====== BAB 1 – PENGANTAR ====== -->
+      <div class="content-panel" id="panel-bab1-intro">
+        <div class="breadcrumb">Beranda › <span>Bab 1: Sejarah Muhammadiyah</span></div>
+        <h1 class="content-title">📖 Bab 1: Sejarah Muhammadiyah</h1>
+        <p class="content-subtitle">Pelajari bagaimana Muhammadiyah lahir, artinya, dan tujuannya</p>
+        <div class="materi-block">
+          <p>Muhammadiyah didirikan oleh K.H. Ahmad Dahlan pada tanggal <strong>18 November 1912</strong> di Kauman, Yogyakarta. Organisasi ini lahir sebagai respons terhadap kebutuhan mendesak masyarakat Muslim pada awal abad ke-20.</p>
+          <p>Muhammadiyah hadir sebagai gerakan <strong>tajdid</strong> (pembaruan Islam) dengan tujuan mengembalikan praktik keagamaan kepada prinsip-prinsip dasar Al-Qur'an dan Hadis. Fokus utamanya mencakup penyebaran ilmu, pengembangan pendidikan, dan kegiatan sosial.</p>
+        </div>
+        <div class="materi-img-grid">
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/3YVTDVR2/Materi-Waktu-dan-Tempat-Muhammadiyah-didirikan-page-0001.jpg" alt="Waktu dan Tempat Muhammadiyah didirikan hal 1" />
+            <figcaption>Waktu &amp; Tempat Berdirinya Muhammadiyah – Hal. 1</figcaption>
+          </figure>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/WNtZHLsr/Materi-Waktu-dan-Tempat-Muhammadiyah-didirikan-page-0002.jpg" alt="Waktu dan Tempat Muhammadiyah didirikan hal 2" />
+            <figcaption>Waktu &amp; Tempat Berdirinya Muhammadiyah – Hal. 2</figcaption>
+          </figure>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">🎬 Video Pendukung</div>
+          <a href="https://youtube.com/shorts/pDNwy13_KSg?feature=share" target="_blank" class="video-btn">▶ Video Sejarah Muhammadiyah</a>
+        </div>
+      </div>
+
+      <!-- ====== BAB 1 – SUBBAB 1.1 ====== -->
+      <div class="content-panel" id="panel-bab1-sub1">
+        <div class="breadcrumb">Bab 1 › <span>1.1 Latar Belakang Berdiri Muhammadiyah</span></div>
+        <h1 class="content-title">1.1 Latar Belakang Berdiri Muhammadiyah</h1>
+        <p class="content-subtitle">Mengapa Muhammadiyah didirikan?</p>
+        <div class="materi-block">
+          <p>Pada awal abad ke-20, masyarakat Islam di Indonesia menghadapi tantangan besar dalam bidang pendidikan, sosial, dan pemahaman agama. Banyak umat Islam yang belum mendapatkan akses pendidikan yang memadai sehingga pengetahuan agama yang dimiliki sering kali belum mencerminkan ajaran Islam yang murni dan rasional.</p>
+          <p>Selain itu, praktik keagamaan pada masa itu masih tercampur dengan <em>bid'ah</em>, takhayul, dan mistik sehingga banyak umat yang memerlukan bimbingan untuk memahami ajaran Islam secara benar.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/NdDTBBDJ/Chat-GPT-Image-May-29-2026-04-44-11-PM.png" alt="Latar Belakang Berdirinya Muhammadiyah" />
+            <figcaption>Latar Belakang Berdirinya Muhammadiyah</figcaption>
+          </figure>
+          <p>K.H. Ahmad Dahlan melihat kondisi ini dan merasa perlu adanya gerakan pembaruan (<strong>tajdid</strong>) dalam Islam. Ia menekankan pentingnya pendidikan sebagai sarana utama untuk memajukan masyarakat. Berdasarkan pemikiran ini, K.H. Ahmad Dahlan mendirikan <strong>Muhammadiyah pada 18 November 1912</strong> di Kauman, Yogyakarta.</p>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Uji Pemahamanmu</div>
+          <a href="https://forms.gle/qurwTJQmZAYGEz9P6" target="_blank" class="kuis-btn">📝 Kuis Latar Belakang</a>
+          <a href="https://youtube.com/shorts/pDNwy13_KSg?feature=share" target="_blank" class="video-btn">▶ Tonton Video</a>
+        </div>
+      </div>
+
+      <!-- ====== BAB 1 – SUBBAB 1.2 ====== -->
+      <div class="content-panel" id="panel-bab1-sub2">
+        <div class="breadcrumb">Bab 1 › <span>1.2 Arti Muhammadiyah</span></div>
+        <h1 class="content-title">1.2 Arti Muhammadiyah</h1>
+        <p class="content-subtitle">Apa makna nama "Muhammadiyah"?</p>
+        <div class="materi-block">
+          <p>Nama <strong>"Muhammadiyah"</strong> berasal dari kata <em>Muhammad</em>, yang merujuk pada Nabi Muhammad SAW, dan imbuhan <em>"-iyah"</em> yang menunjukkan sebuah gerakan atau organisasi.</p>
+          <p>Dengan demikian, Muhammadiyah bukan sekadar organisasi biasa, melainkan gerakan yang bertujuan <strong>meneladani akhlak Nabi Muhammad SAW</strong> dan mengamalkan ajaran-Nya secara nyata dalam kehidupan sehari-hari.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/j9MCH83k/Chat-GPT-Image-May-29-2026-04-48-05-PM.png" alt="Arti Muhammadiyah" />
+            <figcaption>Arti dan Makna Nama Muhammadiyah</figcaption>
+          </figure>
+          <div class="info-box"><p>💡 <strong>Ingat:</strong> Muhammad + iyah = Muhammadiyah artinya <em>"Pengikut atau yang mengikuti ajaran Nabi Muhammad SAW"</em></p></div>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Uji Pemahamanmu</div>
+          <a href="https://forms.gle/3JJHCid7J2zp1bhq8" target="_blank" class="kuis-btn">📝 Kuis Arti Muhammadiyah</a>
+        </div>
+      </div>
+
+      <!-- ====== BAB 1 – SUBBAB 1.3 ====== -->
+      <div class="content-panel" id="panel-bab1-sub3">
+        <div class="breadcrumb">Bab 1 › <span>1.3 Tujuan Muhammadiyah</span></div>
+        <h1 class="content-title">1.3 Tujuan Muhammadiyah</h1>
+        <p class="content-subtitle">Apa saja tujuan berdirinya Muhammadiyah?</p>
+        <div class="materi-block">
+          <p>Secara umum, Muhammadiyah bertujuan membangun masyarakat Islam yang berpendidikan, berakhlak mulia, dan peduli terhadap sesama. Tujuan khususnya meliputi:</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/LXjHf2N6/images-2.jpg" alt="Tujuan Muhammadiyah" />
+            <figcaption>Tujuan Muhammadiyah</figcaption>
+          </figure>
+          <div class="info-box"><p>📚 <strong>1. Mendidik anak-anak dan generasi muda</strong><br/>Mendirikan sekolah, madrasah, dan lembaga pendidikan agar generasi muda memahami Islam dengan benar dan memiliki akhlak mulia.</p></div>
+          <div class="info-box"><p>🤝 <strong>2. Membantu masyarakat yang kurang mampu</strong><br/>Memberikan santunan anak yatim, bantuan fakir miskin, dan pelayanan kesehatan.</p></div>
+          <div class="info-box"><p>📖 <strong>3. Menyebarkan ajaran Islam yang baik dan rasional</strong><br/>Dakwah berbasis Al-Qur'an dan As-Sunnah, bebas dari takhayul dan bid'ah.</p></div>
+          <div class="info-box"><p>🌱 <strong>4. Meningkatkan kualitas hidup masyarakat</strong><br/>Pemberdayaan melalui pendidikan orang dewasa, ekonomi, budaya, dan kesehatan.</p></div>
+          <div class="info-box"><p>⭐ <strong>5. Menjadi teladan perubahan sosial</strong><br/>Menunjukkan bahwa pendidikan dan agama bisa bersinergi membentuk masyarakat sejahtera.</p></div>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Uji Pemahamanmu</div>
+          <a href="https://forms.gle/oKDzm1mY5xJQEHfY9" target="_blank" class="kuis-btn">📝 Kuis Tujuan Muhammadiyah</a>
+          <a href="https://youtube.com/shorts/pDNwy13_KSg?feature=share" target="_blank" class="video-btn">▶ Video Sejarah</a>
+        </div>
+        <!-- Game akhir Bab 1 -->
+        <div class="end-of-bab-box">
+          <h3>🎮 Selesai Bab 1! Saatnya Bermain!</h3>
+          <p>Kamu sudah menyelesaikan Bab 1 tentang Sejarah Muhammadiyah. Uji semua pengetahuanmu!</p>
+          <div class="btn-group">
+            <a href="https://gemini.google.com/share/b84c91531584" target="_blank" class="game-btn">🎮 Main Game Bab 1</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== BAB 2 – PENGANTAR ====== -->
+      <div class="content-panel" id="panel-bab2-intro">
+        <div class="breadcrumb">Beranda › <span>Bab 2: Lambang Muhammadiyah</span></div>
+        <h1 class="content-title">☀️ Bab 2: Lambang Muhammadiyah</h1>
+        <p class="content-subtitle">Pelajari makna setiap bagian lambang Muhammadiyah</p>
+        <div class="materi-block">
+          <p>Lambang Muhammadiyah memiliki makna yang mendalam. Terdiri dari matahari, tulisan Arab, dua kalimat syahadat, dan warna hijau-putih.</p>
+          <p><strong>Matahari</strong> melambangkan cahaya ilmu dan petunjuk kebaikan. <strong>Bulan dan bintang</strong> melambangkan petunjuk dan kesucian hati, sementara <strong>tulisan Arab</strong> menegaskan identitas Islam Muhammadiyah.</p>
+        </div>
+        <div class="materi-img-grid">
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/qMz96w3C/Materi-Bentuk-Lingkaran-page-0001.jpg" alt="Bentuk Lingkaran hal 1" />
+            <figcaption>Bentuk Lingkaran – Hal. 1</figcaption>
+          </figure>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/hF97wcQx/Materi-Bentuk-Lingkaran-page-0002.jpg" alt="Bentuk Lingkaran hal 2" />
+            <figcaption>Bentuk Lingkaran – Hal. 2</figcaption>
+          </figure>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/WNFxrH6T/Materi-Bentuk-Lingkaran-page-0003.jpg" alt="Bentuk Lingkaran hal 3" />
+            <figcaption>Bentuk Lingkaran – Hal. 3</figcaption>
+          </figure>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">🎬 Video Pendukung</div>
+          <a href="https://youtube.com/shorts/aCkXdcOpSw4?feature=share" target="_blank" class="video-btn">▶ Video Bentuk Lingkaran</a>
+        </div>
+      </div>
+
+      <!-- ====== BAB 2 – SUBBAB 2.1 ====== -->
+      <div class="content-panel" id="panel-bab2-sub1">
+        <div class="breadcrumb">Bab 2 › <span>2.1 Matahari</span></div>
+        <h1 class="content-title">2.1 Matahari ☀️</h1>
+        <p class="content-subtitle">Simbol utama lambang Muhammadiyah</p>
+        <div class="materi-block">
+          <p>Matahari dalam lambang Muhammadiyah melambangkan <strong>cahaya ilmu dan petunjuk kebaikan</strong>. Cahaya matahari menggambarkan bagaimana ilmu pengetahuan dapat menerangi kegelapan ketidaktahuan.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/gF4wsDm0/Chat-GPT-Image-May-30-2026-09-21-50-PM.png" alt="Simbol Matahari dalam lambang Muhammadiyah" />
+            <figcaption>Simbol Matahari dalam Lambang Muhammadiyah</figcaption>
+          </figure>
+          <div class="materi-img-grid">
+            <figure class="materi-img">
+              <img src="https://i.ibb.co.com/v4V5TtJb/Materi-Matahari-simbol-utama-page-0001.jpg" alt="Materi Matahari hal 1" />
+              <figcaption>Matahari Simbol Utama – Hal. 1</figcaption>
+            </figure>
+            <figure class="materi-img">
+              <img src="https://i.ibb.co.com/ZzLz2BQb/Materi-Matahari-simbol-utama-page-0002.jpg" alt="Materi Matahari hal 2" />
+              <figcaption>Matahari Simbol Utama – Hal. 2</figcaption>
+            </figure>
+          </div>
+          <p>Melalui simbol ini, Muhammadiyah menekankan bahwa <strong>ilmu dan iman harus berjalan seiring</strong>. Pendidikan bukan hanya untuk kepentingan pribadi, tetapi juga untuk membangun masyarakat yang adil dan sejahtera.</p>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Kuis &amp; Video</div>
+          <a href="https://forms.gle/YyVvohAzPugrmL1b6" target="_blank" class="kuis-btn">📝 Kuis Matahari</a>
+          <a href="https://youtube.com/shorts/0D5uNl9V45k?feature=share" target="_blank" class="video-btn">▶ Video Matahari</a>
+        </div>
+      </div>
+
+      <!-- ====== BAB 2 – SUBBAB 2.2 ====== -->
+      <div class="content-panel" id="panel-bab2-sub2">
+        <div class="breadcrumb">Bab 2 › <span>2.2 Bulan &amp; Bintang</span></div>
+        <h1 class="content-title">2.2 Bulan &amp; Bintang 🌙⭐</h1>
+        <p class="content-subtitle">Simbol cahaya petunjuk dan kesucian hati</p>
+        <div class="materi-block">
+          <p>Bulan dan bintang melambangkan <strong>cahaya petunjuk dan kesucian hati</strong>. Bulan yang bersinar di malam hari mengingatkan umat Islam untuk selalu mencari petunjuk dan menjalankan kehidupan sesuai prinsip agama.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/7dfsgVHN/Chat-GPT-Image-May-30-2026-09-25-16-PM.png" alt="Simbol Bulan dan Bintang" />
+            <figcaption>Simbol Bulan dan Bintang dalam Lambang Muhammadiyah</figcaption>
+          </figure>
+          <p>Bintang menambah makna <strong>kesucian, harapan, dan arah hidup yang benar</strong>. Simbol ini mengajarkan anggota untuk menjadi teladan moral dan membimbing orang lain tanpa pamrih.</p>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Kuis &amp; Video</div>
+          <a href="https://forms.gle/YfoLtmyejA76hxug7" target="_blank" class="kuis-btn">📝 Kuis Bulan &amp; Bintang</a>
+          <a href="https://youtube.com/shorts/4xFdBBU7q6M?feature=share" target="_blank" class="video-btn">▶ Video Bulan &amp; Bintang</a>
+        </div>
+      </div>
+
+      <!-- ====== BAB 2 – SUBBAB 2.3 ====== -->
+      <div class="content-panel" id="panel-bab2-sub3">
+        <div class="breadcrumb">Bab 2 › <span>2.3 Tulisan Arab Muhammadiyah</span></div>
+        <h1 class="content-title">2.3 Tulisan Arab Muhammadiyah 🕌</h1>
+        <p class="content-subtitle">Identitas Islam dalam lambang</p>
+        <div class="materi-block">
+          <p>Tulisan Arab dalam lambang menunjukkan <strong>identitas Islam Muhammadiyah</strong>. Tulisan ini menegaskan bahwa gerakan Muhammadiyah berlandaskan pada Al-Qur'an dan As-Sunnah, serta berupaya menjaga keaslian ajaran Islam.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/gLGc6DcN/Chat-GPT-Image-May-30-2026-09-29-00-PM.png" alt="Tulisan Arab dalam lambang Muhammadiyah" />
+            <figcaption>Makna Tulisan Arab dalam Lambang Muhammadiyah</figcaption>
+          </figure>
+          <p>Dalam konteks pendidikan dan dakwah, tulisan Arab mengingatkan anggota bahwa setiap kegiatan harus selalu mengacu pada nilai-nilai Islam.</p>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Kuis</div>
+          <a href="https://forms.gle/ubyekGknkyyh1xeE6" target="_blank" class="kuis-btn">📝 Kuis Tulisan Arab &amp; Syahadat</a>
+          <a href="https://forms.gle/sYJtct92HEJkgQPt9" target="_blank" class="kuis-btn">📝 Kuis Makna Tulisan</a>
+        </div>
+      </div>
+
+      <!-- ====== BAB 2 – SUBBAB 2.4 ====== -->
+      <div class="content-panel" id="panel-bab2-sub4">
+        <div class="breadcrumb">Bab 2 › <span>2.4 Dua Kalimat Syahadat</span></div>
+        <h1 class="content-title">2.4 Dua Kalimat Syahadat 🌟</h1>
+        <p class="content-subtitle">Pondasi iman dalam lambang Muhammadiyah</p>
+        <div class="materi-block">
+          <p>Dua kalimat syahadat menegaskan <strong>iman seorang Muslim</strong> dan menjadi pondasi utama seluruh aktivitas Muhammadiyah. Kalimat ini mengingatkan bahwa keimanan adalah dasar moral bagi setiap individu.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/xtNRYt2f/Chat-GPT-Image-May-30-2026-09-32-07-PM.png" alt="Dua Kalimat Syahadat" />
+            <figcaption>Dua Kalimat Syahadat dalam Lambang Muhammadiyah</figcaption>
+          </figure>
+          <div class="info-box"><p>🌟 <strong>Syahadat</strong> bukan hanya pengakuan lisan, tetapi diwujudkan melalui tindakan nyata: menuntut ilmu, mengajar, berdakwah, dan mengabdi kepada masyarakat.</p></div>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Kuis</div>
+          <a href="https://forms.gle/ubyekGknkyyh1xeE6" target="_blank" class="kuis-btn">📝 Kuis Syahadat</a>
+        </div>
+      </div>
+
+      <!-- ====== BAB 2 – SUBBAB 2.5 ====== -->
+      <div class="content-panel" id="panel-bab2-sub5">
+        <div class="breadcrumb">Bab 2 › <span>2.5 Warna Hijau</span></div>
+        <h1 class="content-title">2.5 Warna Hijau 🟢</h1>
+        <p class="content-subtitle">Simbol pertumbuhan dan kesejahteraan</p>
+        <div class="materi-block">
+          <p>Warna hijau melambangkan <strong>pertumbuhan, kesejahteraan, dan kemajuan</strong>. Hijau juga identik dengan kesuburan, kehidupan, dan perkembangan masyarakat.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/nNq8ngPc/Chat-GPT-Image-May-30-2026-09-35-09-PM.png" alt="Warna Hijau dalam lambang Muhammadiyah" />
+            <figcaption>Makna Warna Hijau dalam Lambang Muhammadiyah</figcaption>
+          </figure>
+          <div class="materi-img-grid">
+            <figure class="materi-img">
+              <img src="https://i.ibb.co.com/vCWVSG0g/Materi-Warna-Lambang-page-0001.jpg" alt="Materi Warna Lambang hal 1" />
+              <figcaption>Warna Lambang – Hal. 1</figcaption>
+            </figure>
+            <figure class="materi-img">
+              <img src="https://i.ibb.co.com/JFnsMQDG/Materi-Warna-Lambang-page-0002.jpg" alt="Materi Warna Lambang hal 2" />
+              <figcaption>Warna Lambang – Hal. 2</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Kuis &amp; Video</div>
+          <a href="https://forms.gle/JV7841jcDpUw3boH8" target="_blank" class="kuis-btn">📝 Kuis Warna Lambang</a>
+          <a href="https://youtube.com/shorts/i08okdV-b7s?feature=share" target="_blank" class="video-btn">▶ Video Warna Lambang</a>
+        </div>
+      </div>
+
+      <!-- ====== BAB 2 – SUBBAB 2.6 ====== -->
+      <div class="content-panel" id="panel-bab2-sub6">
+        <div class="breadcrumb">Bab 2 › <span>2.6 Warna Putih</span></div>
+        <h1 class="content-title">2.6 Warna Putih ⚪</h1>
+        <p class="content-subtitle">Simbol kesucian, kebenaran, dan kejujuran</p>
+        <div class="materi-block">
+          <p>Warna putih melambangkan <strong>kesucian, kebenaran, dan kejujuran</strong>. Putih mengingatkan anggota Muhammadiyah untuk selalu bersikap jujur, bersih hati, dan menegakkan kebenaran dalam setiap aspek kehidupan.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/6Jb7C5SN/Chat-GPT-Image-May-30-2026-09-40-38-PM.png" alt="Warna Putih dalam lambang Muhammadiyah" />
+            <figcaption>Makna Warna Putih dalam Lambang Muhammadiyah</figcaption>
+          </figure>
+          <p>Warna putih menyatukan semua simbol lambang Muhammadiyah sebagai representasi paduan ilmu, iman, dan amal.</p>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Kuis &amp; Video</div>
+          <a href="https://forms.gle/JV7841jcDpUw3boH8" target="_blank" class="kuis-btn">📝 Kuis Warna Lambang</a>
+          <a href="https://youtube.com/shorts/i08okdV-b7s?feature=share" target="_blank" class="video-btn">▶ Video Warna Lambang</a>
+        </div>
+        <!-- Game akhir Bab 2 -->
+        <div class="end-of-bab-box">
+          <h3>🎮 Selesai Bab 2! Saatnya Bermain!</h3>
+          <p>Kamu sudah menyelesaikan Bab 2 tentang Lambang Muhammadiyah. Uji pemahamanmu!</p>
+          <div class="btn-group">
+            <a href="https://gemini.google.com/share/b84c91531584" target="_blank" class="game-btn">🎮 Main Game Lambang</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== BAB 3 – PENGANTAR ====== -->
+      <div class="content-panel" id="panel-bab3-intro">
+        <div class="breadcrumb">Beranda › <span>Bab 3: Organisasi Muhammadiyah</span></div>
+        <h1 class="content-title">🏅 Bab 3: Organisasi Muhammadiyah</h1>
+        <p class="content-subtitle">Kenali organisasi kepemudaan dalam Muhammadiyah</p>
+        <div class="materi-block">
+          <p>Untuk mendukung visi dan misi Muhammadiyah dalam bidang pendidikan, sosial, dan pembinaan karakter, organisasi ini membentuk <strong>lembaga dan organisasi kepemudaan</strong> yang khusus menangani kegiatan anak-anak dan remaja.</p>
+          <p>Tujuan utamanya adalah menyiapkan generasi muda yang cerdas secara akademik, berkarakter kuat, disiplin, dan berakhlak mulia. Dua organisasi utamanya adalah <strong>Hizbul Wathan (HW)</strong> dan <strong>Tapak Suci</strong>.</p>
+        </div>
+      </div>
+
+      <!-- ====== BAB 3 – SUBBAB 3.1 HW ====== -->
+      <div class="content-panel" id="panel-bab3-sub1">
+        <div class="breadcrumb">Bab 3 › <span>3.1 Hizbul Wathan (HW)</span></div>
+        <h1 class="content-title">3.1 Hizbul Wathan (HW) 🏕️</h1>
+        <p class="content-subtitle">Organisasi kepemudaan Muhammadiyah</p>
+        <div class="materi-block">
+          <p><strong>Hizbul Wathan (HW)</strong> adalah organisasi kepemudaan yang berfokus pada pendidikan kepemimpinan, kedisiplinan, dan semangat kebangsaan.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/Cp6NcKnL/Chat-GPT-Image-May-29-2026-12-50-42-PM.png" alt="Hizbul Wathan" />
+            <figcaption>Ilustrasi Kegiatan Hizbul Wathan</figcaption>
+          </figure>
+          <div class="materi-img-grid">
+            <figure class="materi-img">
+              <img src="https://i.ibb.co.com/1fMy0fQQ/Petualangan-Jagoan-HW-page-0001.jpg" alt="Petualangan Jagoan HW hal 1" />
+              <figcaption>Petualangan Jagoan HW – Hal. 1</figcaption>
+            </figure>
+            <figure class="materi-img">
+              <img src="https://i.ibb.co.com/9HWj79hn/Petualangan-Jagoan-HW-page-0002.jpg" alt="Petualangan Jagoan HW hal 2" />
+              <figcaption>Petualangan Jagoan HW – Hal. 2</figcaption>
+            </figure>
+          </div>
+          <p>Melalui HW, peserta didik belajar bekerja sama, memimpin, dan menghargai nilai-nilai persaudaraan. Kegiatan mencakup <strong>latihan fisik, kepemimpinan, simulasi tanggung jawab sosial</strong>, serta kegiatan kemasyarakatan.</p>
+          <div class="info-box"><p>🎖️ HW mengajarkan bahwa pemuda yang cerdas, disiplin, dan berakhlak mulia akan menjadi penerus bangsa yang mampu membawa perubahan positif.</p></div>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Kuis &amp; Video</div>
+          <a href="https://forms.gle/k7KxfQGRDr7Gym2y5" target="_blank" class="kuis-btn">📝 Kuis Hizbul Wathan</a>
+          <a href="https://youtube.com/shorts/094yk5DDK8A?feature=share" target="_blank" class="video-btn">▶ Video HW</a>
+        </div>
+        <!-- Game di setiap sub-bab Bab 3 -->
+        <div class="end-of-bab-box">
+          <h3>🎮 Main Game Hizbul Wathan!</h3>
+          <p>Kamu sudah membaca tentang Hizbul Wathan. Sekarang saatnya bermain game seru untuk menguji pemahamanmu!</p>
+          <div class="btn-group">
+            <a href="https://gemini.google.com/share/04aea8da34fa" target="_blank" class="game-btn">🎮 Game Hizbul Wathan</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== BAB 3 – SUBBAB 3.2 TAPAK SUCI ====== -->
+      <div class="content-panel" id="panel-bab3-sub2">
+        <div class="breadcrumb">Bab 3 › <span>3.2 Tapak Suci</span></div>
+        <h1 class="content-title">3.2 Tapak Suci 🥋</h1>
+        <p class="content-subtitle">Seni bela diri Muhammadiyah</p>
+        <div class="materi-block">
+          <p><strong>Tapak Suci</strong> adalah organisasi bela diri Muhammadiyah yang menekankan pengembangan fisik, mental, dan moral anggota.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/Df69SK1D/Chat-GPT-Image-May-29-2026-12-55-56-PM.png" alt="Tapak Suci" />
+            <figcaption>Ilustrasi Tapak Suci Muhammadiyah</figcaption>
+          </figure>
+          <p>Latihan Tapak Suci tidak hanya fokus pada keterampilan fisik, tetapi juga pada <strong>pengendalian diri, disiplin, keberanian, dan kepedulian sosial</strong>.</p>
+          <div class="info-box"><p>🥋 Filosofi Tapak Suci: bela diri bukan sekadar pertahanan diri, tetapi alat pendidikan karakter, pembentukan kepemimpinan, dan sarana pengabdian sosial.</p></div>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Kuis &amp; Video</div>
+          <a href="https://forms.gle/Zr4by81ypPeWPikv6" target="_blank" class="kuis-btn">📝 Kuis Tapak Suci</a>
+          <a href="https://youtube.com/shorts/5BIN2QwM5RM?feature=share" target="_blank" class="video-btn">▶ Video Tapak Suci</a>
+        </div>
+        <!-- Game di setiap sub-bab Bab 3 -->
+        <div class="end-of-bab-box">
+          <h3>🎮 Main Game Tapak Suci!</h3>
+          <p>Kamu sudah membaca tentang Tapak Suci. Sekarang saatnya bermain game seru untuk menguji pemahamanmu!</p>
+          <div class="btn-group">
+            <a href="https://gemini.google.com/share/699d49382af5" target="_blank" class="game-btn">🎮 Game Tapak Suci</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== BAB 4 – PENGANTAR ====== -->
+      <div class="content-panel" id="panel-bab4-intro">
+        <div class="breadcrumb">Beranda › <span>Bab 4: Pahlawan Muhammadiyah</span></div>
+        <h1 class="content-title">👤 Bab 4: Pahlawan Muhammadiyah</h1>
+        <p class="content-subtitle">Kenali tokoh-tokoh penting Muhammadiyah</p>
+        <div class="materi-block">
+          <p>Beberapa tokoh penting dalam sejarah Muhammadiyah adalah <strong>K.H. Ahmad Dahlan</strong> dan <strong>Siti Walidah</strong>. Kontribusi mereka menjadi fondasi penting bagi perkembangan Muhammadiyah dan pengaruhnya di masyarakat Indonesia.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/hJHFfMfy/OIP.jpg" alt="Tokoh Muhammadiyah" />
+            <figcaption>Tokoh-tokoh Penting Muhammadiyah</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- ====== BAB 4 – SUBBAB 4.1 ====== -->
+      <div class="content-panel" id="panel-bab4-sub1">
+        <div class="breadcrumb">Bab 4 › <span>4.1 K.H. Ahmad Dahlan</span></div>
+        <h1 class="content-title">4.1 K.H. Ahmad Dahlan 🎩</h1>
+        <p class="content-subtitle">Pendiri Muhammadiyah (1868–1923)</p>
+        <div class="materi-block">
+          <p><strong>K.H. Ahmad Dahlan (1868–1923)</strong> adalah pendiri Muhammadiyah yang memajukan pendidikan Islam di Indonesia. Beliau dikenal sebagai tokoh reformis yang berupaya memperbarui cara belajar dan mengamalkan ajaran Islam agar lebih rasional dan praktis.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/dsXSBpS1/Chat-GPT-Image-May-29-2026-05-22-37-PM.png" alt="K.H. Ahmad Dahlan" />
+            <figcaption>K.H. Ahmad Dahlan – Pendiri Muhammadiyah</figcaption>
+          </figure>
+          <p>Selain mendirikan Muhammadiyah pada tahun 1912, beliau juga membentuk <strong>sekolah, madrasah, dan lembaga pendidikan</strong> yang mengintegrasikan ilmu agama dan umum.</p>
+          <p>K.H. Ahmad Dahlan juga memperkenalkan kegiatan sosial dan dakwah berbasis pendidikan seperti pembinaan kesehatan masyarakat dan pelayanan sosial untuk fakir miskin.</p>
+          <div class="info-box"><p>💡 Filosofi beliau: pembaruan Islam harus berpijak pada Al-Qur'an dan As-Sunnah, namun tetap relevan dengan perkembangan masyarakat.</p></div>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Kuis &amp; Video</div>
+          <a href="https://forms.gle/jPwjR35uSJuiPMzz6" target="_blank" class="kuis-btn">📝 Kuis K.H. Ahmad Dahlan</a>
+          <a href="https://youtube.com/shorts/ML-dgNqc6lo?feature=share" target="_blank" class="video-btn">▶ Video Ahmad Dahlan</a>
+        </div>
+      </div>
+
+      <!-- ====== BAB 4 – SUBBAB 4.2 ====== -->
+      <div class="content-panel" id="panel-bab4-sub2">
+        <div class="breadcrumb">Bab 4 › <span>4.2 Siti Walidah</span></div>
+        <h1 class="content-title">4.2 Siti Walidah 👩</h1>
+        <p class="content-subtitle">Pelopor perempuan dalam Muhammadiyah</p>
+        <div class="materi-block">
+          <p><strong>Siti Walidah</strong> adalah pendamping dan rekan K.H. Ahmad Dahlan dalam mendirikan Muhammadiyah, terutama organisasi perempuan <strong>'Aisyiyah</strong>. Beliau memainkan peran penting dalam memberdayakan perempuan melalui pendidikan dan kegiatan sosial.</p>
+          <figure class="materi-img">
+            <img src="https://i.ibb.co.com/84SZVD33/Chat-GPT-Image-May-30-2026-08-28-06-PM.png" alt="Siti Walidah" />
+            <figcaption>Siti Walidah – Pelopor Perempuan Muhammadiyah</figcaption>
+          </figure>
+          <p>Siti Walidah dikenal sebagai sosok tangguh, bijaksana, dan peduli terhadap kemajuan pendidikan Islam. Beliau menekankan bahwa <strong>perempuan memiliki peran strategis dalam pembangunan bangsa</strong>.</p>
+          <div class="info-box"><p>💡 Kontribusi Siti Walidah menjadi contoh nyata bagaimana perempuan dapat berperan aktif dalam pembangunan sosial, pendidikan, dan kemajuan umat Islam.</p></div>
+        </div>
+        <div class="aksi-area">
+          <div class="aksi-area-title">📝 Kuis &amp; Video</div>
+          <a href="https://forms.gle/pL6kiskMYCZLW1Tr5" target="_blank" class="kuis-btn">📝 Kuis Siti Walidah</a>
+          <a href="https://youtube.com/shorts/55G3m35tNbU?feature=share" target="_blank" class="video-btn">▶ Video Siti Walidah</a>
+        </div>
+        <!-- Game akhir Bab 4 -->
+        <div class="end-of-bab-box">
+          <h3>🎮 Selesai Bab 4! Saatnya Bermain!</h3>
+          <p>Kamu sudah menyelesaikan Bab 4 tentang Pahlawan Muhammadiyah. Uji semua pengetahuanmu!</p>
+          <div class="btn-group">
+            <a href="https://gemini.google.com/share/b22ee6e54444" target="_blank" class="game-btn">🎮 Game Tokoh Muhammadiyah</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:40px;"></div>
+    </main><!-- /lms-content -->
+
+  </div><!-- /lms-body -->
+</div><!-- /lms-page -->
+
+<script>
+/* ============================================================
+   Script belajar.html – Jejak Belajar + Navigasi Sidebar
+   Semua logika ada di sini agar tidak bergantung pada
+   urutan load script.js eksternal.
+   ============================================================ */
+
+var STORAGE_KEY = 'sejarahmu_progress_v2';
+
+/* Semua id subbab yang ada di halaman ini */
+var ALL_SUBBABS = [
+  'bab1-intro','bab1-sub1','bab1-sub2','bab1-sub3',
+  'bab2-intro','bab2-sub1','bab2-sub2','bab2-sub3','bab2-sub4','bab2-sub5','bab2-sub6',
+  'bab3-intro','bab3-sub1','bab3-sub2',
+  'bab4-intro','bab4-sub1','bab4-sub2'
+];
+
+/* ---- Fungsi localStorage ---- */
+function getProgress() {
+  try { var r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : {done:[]}; }
+  catch(e) { return {done:[]}; }
+}
+function saveProgress(d) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch(e) {}
+}
+function markDone(id) {
+  var d = getProgress();
+  if (!d.done.includes(id)) { d.done.push(id); saveProgress(d); }
+}
+function isDone(id) { return getProgress().done.includes(id); }
+function resetProgress() {
+  if (confirm('Yakin ingin menghapus semua jejak belajar?')) {
+    localStorage.removeItem(STORAGE_KEY); location.reload();
+  }
+}
+
+/* ---- Update UI progress bar ---- */
+function updateProgressUI() {
+  var done = getProgress().done.length;
+  var pct  = Math.round(done / ALL_SUBBABS.length * 100);
+
+  var fill  = document.getElementById('progressFill');
+  var pctEl = document.getElementById('progressPct');
+  var doneEl= document.getElementById('progressDone');
+
+  if (fill)  fill.style.width   = pct + '%';
+  if (pctEl) pctEl.textContent  = pct + '%';
+  if (doneEl)doneEl.textContent = done + ' / ' + ALL_SUBBABS.length + ' sub-bab selesai';
+
+  document.querySelectorAll('.subbab-link').forEach(function(link) {
+    var icon = link.querySelector('.done-icon');
+    if (icon) icon.textContent = isDone(link.dataset.subbabId) ? '✔' : '';
+  });
+}
+
+/* ---- Update tombol Tandai Selesai ---- */
+function updateMarkBtn(id) {
+  var btn = document.getElementById('markDoneBtn');
+  if (!btn) return;
+  var done = isDone(id);
+  btn.textContent = done ? '✔ Sudah Selesai' : '☐ Tandai Selesai';
+  btn.disabled = done;
+  btn.className = 'mark-done-btn' + (done ? ' done' : '');
+}
+
+/* ---- Tampilkan panel, sembunyikan yang lain ---- */
+var currentSubbabId = null;
+
+function showPanel(targetId, subbabId) {
+  /* Sembunyikan semua panel */
+  document.querySelectorAll('.content-panel').forEach(function(p) {
+    p.style.display = 'none';
+  });
+  /* Tampilkan panel yang dipilih */
+  var panel = document.getElementById(targetId);
+  if (panel) {
+    panel.style.display = 'block';
+    /* Scroll area konten ke atas */
+    var main = document.getElementById('lmsMain');
+    if (main) main.scrollTop = 0;
+  }
+  currentSubbabId = subbabId || null;
+  if (subbabId) updateMarkBtn(subbabId);
+}
+
+/* ---- Inisialisasi setelah DOM siap ---- */
+document.addEventListener('DOMContentLoaded', function() {
+
+  /* Accordion bab */
+  document.querySelectorAll('.bab-toggle').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var list   = this.nextElementSibling;
+      var isOpen = list.classList.contains('open');
+
+      /* Tutup semua */
+      document.querySelectorAll('.subbab-list').forEach(function(l) { l.classList.remove('open'); });
+      document.querySelectorAll('.bab-toggle').forEach(function(b) { b.classList.remove('open','active'); });
+
+      /* Buka yang diklik */
+      if (!isOpen) {
+        list.classList.add('open');
+        this.classList.add('open','active');
+      }
+    });
+  });
+
+  /* Klik sub-bab */
+  document.querySelectorAll('.subbab-link').forEach(function(link) {
+    link.addEventListener('click', function() {
+      showPanel(this.dataset.target, this.dataset.subbabId);
+      document.querySelectorAll('.subbab-link').forEach(function(l){ l.classList.remove('active'); });
+      this.classList.add('active');
+      /* Tutup sidebar mobile setelah pilih */
+      if (window.innerWidth <= 860) {
+        var sb = document.getElementById('lmsSidebar');
+        if (sb) sb.classList.remove('open');
+      }
+    });
+  });
+
+  /* Toggle sidebar mobile */
+  var stBtn = document.getElementById('sidebarToggle');
+  var sb    = document.getElementById('lmsSidebar');
+  if (stBtn && sb) {
+    stBtn.addEventListener('click', function() { sb.classList.toggle('open'); });
+  }
+
+  /* Tandai Selesai */
+  var markBtn = document.getElementById('markDoneBtn');
+  if (markBtn) {
+    markBtn.addEventListener('click', function() {
+      if (currentSubbabId) {
+        markDone(currentSubbabId);
+        updateMarkBtn(currentSubbabId);
+        updateProgressUI();
+      }
+    });
+  }
+
+  /* Reset */
+  var resetBtn = document.getElementById('resetProgressBtn');
+  if (resetBtn) resetBtn.addEventListener('click', resetProgress);
+
+  /* Buka accordion bab 1 dan tampilkan panel pertama otomatis */
+  var firstToggle = document.getElementById('toggle-bab1');
+  var firstList   = document.getElementById('list-bab1');
+  if (firstToggle && firstList) {
+    firstToggle.classList.add('open','active');
+    firstList.classList.add('open');
+  }
+
+  var firstLink = document.querySelector('#list-bab1 .subbab-link');
+  if (firstLink) {
+    firstLink.classList.add('active');
+    showPanel(firstLink.dataset.target, firstLink.dataset.subbabId);
+  }
+
+  /* Perbarui progress bar */
+  updateProgressUI();
+});
+</script>
+</body>
+</html>

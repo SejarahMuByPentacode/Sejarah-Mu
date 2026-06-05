@@ -1,0 +1,1246 @@
+/* ============================================================
+   style.css – Sejarah-Mu Landing Page
+   Kelompok PENTACODE | Pendidikan Agama Islam 2026
+   ============================================================ */
+
+/* ============================================================
+   VARIABEL WARNA – Ganti di sini untuk mengubah tema
+   ============================================================ */
+:root {
+  /* === WARNA UTAMA === */
+  --primary:       #0d2b6b;   /* Navy cerah (warna utama) */
+  --primary-dark:  #091e4f;   /* Navy lebih gelap */
+  --primary-light: #1a3d8a;   /* Navy lebih terang */
+
+  /* === WARNA AKSEN / SEKUNDER === */
+  --accent:        #f5c518;   /* Kuning cerah (aksen utama) */
+  --accent-dark:   #d4a800;   /* Kuning lebih gelap */
+  --accent-light:  #ffd84d;   /* Kuning lebih terang */
+
+  /* === WARNA BACKGROUND === */
+  --bg-main:       #0a1f5c;   /* Background utama halaman */
+  --bg-section:    #0d2b6b;   /* Background section/card */
+  --bg-alt:        #07174a;   /* Background section selang-seling */
+  --bg-card:       rgba(255,255,255,0.06); /* Background card */
+
+  /* === WARNA TEKS === */
+  --text-main:     #f5c518;   /* Teks utama (kuning) */
+  --text-body:     #e8d98a;   /* Teks konten (kuning muda) */
+  --text-muted:    #a09060;   /* Teks sekunder (lebih redup) */
+  --text-light:    #ffffff;   /* Teks putih */
+  --text-dark:     #0d2b6b;   /* Teks gelap (untuk latar terang) */
+
+  /* === EFEK & DEKORASI === */
+  --border:        rgba(245,197,24,0.25);
+  --border-strong: rgba(245,197,24,0.5);
+  --shadow:        0 8px 32px rgba(0,0,0,0.35);
+  --shadow-hover:  0 16px 48px rgba(0,0,0,0.5);
+  --radius:        12px;
+  --radius-lg:     20px;
+  --radius-full:   999px;
+
+  /* === TRANSISI === */
+  --transition:    all 0.3s ease;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  background-color: var(--bg-main);
+  color: var(--text-body);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* Heading pakai font sans-serif agar kontras *)
+h1, h2, h3, h4, h5 {
+  font-family: 'Trebuchet MS', 'Arial', sans-serif;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+ul {
+  list-style: none;
+}
+
+/* Kontainer lebar maksimal */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ============================================================
+   ANIMASI FADE-IN (dijalankan oleh JavaScript)
+   ============================================================ */
+.fade-in {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Delay kelas untuk animasi bertahap */
+.delay-1 { transition-delay: 0.12s; }
+.delay-2 { transition-delay: 0.24s; }
+.delay-3 { transition-delay: 0.36s; }
+.delay-4 { transition-delay: 0.48s; }
+
+/* ============================================================
+   TOMBOL
+   ============================================================ */
+.btn {
+  display: inline-block;
+  padding: 12px 28px;
+  border-radius: var(--radius-full);
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: var(--transition);
+  border: 2px solid transparent;
+}
+
+/* Tombol utama: kuning */
+.btn-primary {
+  background: var(--accent);
+  color: var(--primary-dark);
+  border-color: var(--accent);
+}
+.btn-primary:hover {
+  background: var(--accent-light);
+  border-color: var(--accent-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(245,197,24,0.4);
+}
+
+/* Tombol outline: border kuning */
+.btn-outline {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.btn-outline:hover {
+  background: rgba(245,197,24,0.12);
+  transform: translateY(-2px);
+}
+
+/* Tombol besar */
+.btn-large {
+  padding: 16px 48px;
+  font-size: 1.1rem;
+}
+
+/* ============================================================
+   LABEL & JUDUL SECTION
+   ============================================================ */
+.section {
+  padding: 80px 0;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 52px;
+}
+
+.section-label {
+  display: inline-block;
+  background: rgba(245,197,24,0.15);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  padding: 5px 18px;
+  font-size: 0.8rem;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.section-label.light {
+  background: rgba(255,255,255,0.15);
+  color: var(--text-light);
+  border-color: rgba(255,255,255,0.4);
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  margin-bottom: 14px;
+}
+
+.section-desc {
+  color: var(--text-body);
+  max-width: 680px;
+  margin: 0 auto;
+  font-size: 1.05rem;
+}
+
+/* ============================================================
+   CARD UMUM
+   ============================================================ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px 24px;
+  transition: var(--transition);
+  backdrop-filter: blur(6px);
+}
+.card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Grid untuk card */
+.cards-grid {
+  display: grid;
+  gap: 24px;
+}
+.three-cols  { grid-template-columns: repeat(3, 1fr); }
+.four-cols   { grid-template-columns: repeat(4, 1fr); }
+.five-cols   { grid-template-columns: repeat(5, 1fr); }
+
+/* ============================================================
+   GAMBAR FRAME
+   ============================================================ */
+.image-frame {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+  background: var(--bg-section);
+}
+.image-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Fallback jika gambar gagal muat */
+.img-fallback {
+  min-height: 200px;
+  background: var(--bg-alt);
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.img-fallback-round {
+  background: var(--bg-alt) !important;
+}
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  padding: 14px 0;
+  background: rgba(9,30,79,0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  transition: var(--transition);
+}
+/* Navbar solid saat discroll */
+.navbar.scrolled {
+  background: rgba(9,30,79,0.98);
+  padding: 10px 0;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Logo kiri */
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-logo img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+}
+.nav-brand {
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Menu link */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-link {
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-body);
+  transition: var(--transition);
+}
+.nav-link:hover,
+.nav-link.active {
+  color: var(--accent);
+  background: rgba(245,197,24,0.1);
+}
+
+/* Hamburger (mobile) */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  display: block;
+  width: 26px;
+  height: 2.5px;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: var(--transition);
+}
+/* Animasi hamburger saat terbuka */
+.hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+/* ============================================================
+   SECTION HERO
+   ============================================================ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: 80px;
+  background: var(--bg-alt);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Dekorasi latar belakang */
+.hero-bg-decor { position: absolute; inset: 0; pointer-events: none; }
+.decor-circle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.08;
+  background: var(--accent);
+}
+.c1 { width: 600px; height: 600px; right: -200px; top: -100px; }
+.c2 { width: 300px; height: 300px; left: -80px;   bottom: -50px; }
+.decor-star {
+  position: absolute;
+  color: var(--accent);
+  font-size: 1.8rem;
+  opacity: 0.35;
+  animation: spin 20s linear infinite;
+}
+.s1 { top: 18%; right: 12%; }
+.s2 { bottom: 22%; left: 8%; animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Grid hero: 2 kolom */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: center;
+  padding: 60px 24px;
+}
+
+/* Badge kecil di atas judul */
+.hero-badge {
+  display: inline-block;
+  background: rgba(245,197,24,0.15);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  padding: 6px 16px;
+  font-size: 0.82rem;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-bottom: 18px;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 900;
+  color: var(--text-main);
+  margin-bottom: 8px;
+  letter-spacing: -1px;
+}
+.hero-tagline {
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  color: var(--accent-light);
+  margin-bottom: 20px;
+  font-style: italic;
+}
+.hero-desc {
+  font-size: 1.02rem;
+  color: var(--text-body);
+  margin-bottom: 32px;
+  line-height: 1.75;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* Frame gambar hero sedikit miring */
+.hero-image .image-frame {
+  height: 420px;
+  transform: rotate(1.5deg);
+  transition: var(--transition);
+}
+.hero-image .image-frame:hover {
+  transform: rotate(0deg) scale(1.02);
+}
+
+/* ============================================================
+   SECTION MASALAH
+   ============================================================ */
+.masalah {
+  background: var(--bg-main);
+}
+
+.masalah-card .card-icon {
+  font-size: 2.4rem;
+  margin-bottom: 16px;
+}
+.masalah-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.masalah-card p {
+  font-size: 0.95rem;
+  color: var(--text-body);
+  line-height: 1.7;
+}
+
+/* Badge target pengguna */
+.target-badge {
+  text-align: center;
+  margin-top: 40px;
+  background: rgba(245,197,24,0.1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 28px;
+  font-size: 1rem;
+  color: var(--text-body);
+}
+.target-badge strong { color: var(--accent); }
+
+/* ============================================================
+   SECTION SOLUSI
+   ============================================================ */
+.solusi {
+  background: var(--bg-alt);
+}
+
+/* Grid 2 kolom: gambar + teks */
+.solusi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 52px;
+  align-items: center;
+}
+
+.solusi-frame {
+  height: 400px;
+}
+.solusi-frame img {
+  height: 100%;
+  object-fit: cover;
+}
+
+.solusi-intro {
+  font-size: 1.05rem;
+  margin-bottom: 24px;
+  color: var(--text-body);
+}
+
+/* Daftar bullet solusi */
+.solusi-list {
+  margin-bottom: 28px;
+}
+.solusi-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.list-icon {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.solusi-list span:last-child {
+  font-size: 0.97rem;
+  color: var(--text-body);
+}
+
+/* Manfaat */
+.manfaat-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 14px;
+}
+.manfaat-item {
+  background: rgba(245,197,24,0.07);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+}
+.manfaat-num {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--accent);
+  font-family: 'Trebuchet MS', sans-serif;
+  margin-bottom: 6px;
+}
+.manfaat-item p {
+  font-size: 0.82rem;
+  color: var(--text-body);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   SECTION FITUR
+   ============================================================ */
+.fitur {
+  background: var(--bg-main);
+}
+
+.fitur-card .fitur-icon {
+  font-size: 2.6rem;
+  margin-bottom: 16px;
+}
+.fitur-card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.fitur-card p {
+  font-size: 0.92rem;
+  color: var(--text-body);
+  line-height: 1.65;
+}
+
+/* ============================================================
+   SECTION AKSES PRODUK
+   ============================================================ */
+.akses {
+  background: var(--bg-alt);
+}
+
+/* Kotak akses besar, terpusat */
+.akses-box {
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 70px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+/* Dekorasi bintang besar di pojok */
+.akses-decor {
+  position: absolute;
+  font-size: 8rem;
+  color: var(--accent);
+  opacity: 0.05;
+  top: -20px;
+  right: -10px;
+  pointer-events: none;
+}
+
+.akses-title {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  color: var(--text-main);
+  margin-bottom: 18px;
+  margin-top: 10px;
+}
+.akses-desc {
+  font-size: 1.05rem;
+  color: var(--text-body);
+  max-width: 600px;
+  margin: 0 auto 36px;
+  line-height: 1.75;
+}
+.akses-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   SECTION TIM
+   ============================================================ */
+.tim {
+  background: var(--bg-main);
+}
+
+/* Card anggota tim */
+.tim-card {
+  text-align: center;
+  padding: 28px 16px;
+}
+
+/* Foto bulat */
+.avatar-wrap {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto 16px;
+  border: 3px solid var(--accent);
+  background: var(--bg-alt);
+}
+.avatar-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tim-card h4 {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+  font-family: 'Trebuchet MS', sans-serif;
+}
+.peran {
+  display: inline-block;
+  background: rgba(245,197,24,0.12);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 3px 12px;
+  font-size: 0.73rem;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  background: var(--primary-dark);
+  border-top: 1px solid var(--border);
+  padding: 48px 0 32px;
+}
+
+.footer-inner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.footer-logo img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+}
+
+.footer-tagline {
+  color: var(--text-body);
+  font-size: 0.95rem;
+}
+.footer-info {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.footer-copy {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  width: 100%;
+  text-align: center;
+}
+
+/* ============================================================
+   RESPONSIVE – Tablet (≤900px)
+   ============================================================ */
+@media (max-width: 900px) {
+  .three-cols  { grid-template-columns: repeat(2, 1fr); }
+  .four-cols   { grid-template-columns: repeat(2, 1fr); }
+  .five-cols   { grid-template-columns: repeat(3, 1fr); }
+  .solusi-grid { grid-template-columns: 1fr; }
+  .solusi-frame { height: 260px; }
+  .manfaat-grid { grid-template-columns: repeat(3,1fr); }
+}
+
+/* ============================================================
+   RESPONSIVE – Mobile (≤640px)
+   ============================================================ */
+@media (max-width: 640px) {
+  /* Navbar: sembunyikan menu, tampilkan hamburger */
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: var(--primary-dark);
+    border-top: 1px solid var(--border);
+    padding: 16px;
+    gap: 4px;
+  }
+  .nav-links.open { display: flex; }
+  .nav-link {
+    display: block;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    width: 100%;
+    text-align: left;
+    font-size: 0.95rem;
+  }
+  .hamburger { display: flex; }
+  .navbar { position: relative; }
+
+  /* Hero: 1 kolom */
+  .hero { padding-top: 0; min-height: auto; }
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 40px 16px;
+  }
+  .hero-image .image-frame { height: 240px; transform: none; }
+  .hero-actions { flex-direction: column; }
+
+  /* Cards: 1 kolom */
+  .three-cols  { grid-template-columns: 1fr; }
+  .four-cols   { grid-template-columns: 1fr; }
+  .five-cols   { grid-template-columns: repeat(2,1fr); }
+
+  .section { padding: 52px 0; }
+  .akses-box { padding: 44px 20px; }
+  .manfaat-grid { grid-template-columns: 1fr; }
+}
+
+
+/* ============================================================
+   BELAJAR.HTML – Shared Styles (digunakan juga di belajar.html)
+   ============================================================ */
+
+/* Layout utama LMS */
+.lms-content-wrap {
+  display: flex;
+  /* Tinggi total layar dikurangi topbar (56px) */
+  height: calc(100vh - 56px);
+  overflow: hidden;
+}
+
+/* Sidebar kiri – scroll mandiri */
+.lms-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--primary-dark);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-family: 'Trebuchet MS', sans-serif;
+  margin-bottom: 4px;
+}
+.sidebar-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Item bab di sidebar */
+.bab-item {
+  border-bottom: 1px solid var(--border);
+}
+.bab-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-body);
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  transition: var(--transition);
+}
+.bab-toggle:hover { background: rgba(245,197,24,0.07); color: var(--accent); }
+.bab-toggle.active { color: var(--accent); background: rgba(245,197,24,0.1); }
+.bab-toggle .arrow {
+  font-size: 0.65rem;
+  transition: transform 0.25s;
+}
+.bab-toggle.open .arrow { transform: rotate(90deg); }
+
+/* Sub-bab */
+.subbab-list {
+  display: none;
+  flex-direction: column;
+  padding: 0 0 6px 0;
+  background: rgba(0,0,0,0.15);
+}
+.subbab-list.open { display: flex; }
+.subbab-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px 9px 30px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  background: none;
+  text-align: left;
+  font-family: Georgia, serif;
+}
+.subbab-link:hover { color: var(--accent); background: rgba(245,197,24,0.05); }
+.subbab-link.active { color: var(--accent); font-weight: 700; }
+/* Ikon selesai */
+.subbab-link .done-icon { font-size: 0.7rem; margin-left: auto; color: #4caf50; }
+
+/* Area konten utama */
+.lms-content {
+  flex: 1;
+  padding: 36px 40px;
+  overflow-y: auto;   /* area konten scroll sendiri */
+  height: 100%;       /* ambil sisa tinggi */
+  max-width: 900px;
+}
+
+/* Breadcrumb di atas konten */
+.breadcrumb {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  font-family: 'Trebuchet MS', sans-serif;
+}
+.breadcrumb span { color: var(--accent); }
+
+/* Judul konten */
+.content-title {
+  font-size: 1.8rem;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+.content-subtitle {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Blok paragraf materi */
+.materi-block {
+  margin-bottom: 28px;
+}
+.materi-block p {
+  font-size: 0.97rem;
+  line-height: 1.85;
+  color: var(--text-body);
+  margin-bottom: 14px;
+}
+
+/* Gambar dalam konten */
+.materi-img {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 20px 0;
+  background: var(--bg-alt);
+}
+.materi-img img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+}
+.materi-img figcaption {
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-style: italic;
+  text-align: center;
+}
+
+/* Embed / iframe area */
+.materi-embed {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 20px 0;
+  background: var(--bg-alt);
+  aspect-ratio: 16/9;
+}
+.materi-embed iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* Tombol kuis */
+.kuis-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: var(--primary-dark);
+  padding: 12px 28px;
+  border-radius: var(--radius-full);
+  font-family: 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 8px 8px 8px 0;
+  transition: var(--transition);
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+}
+.kuis-btn:hover {
+  background: var(--accent-light);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(245,197,24,0.35);
+}
+
+/* Tombol game */
+.game-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  padding: 12px 28px;
+  border-radius: var(--radius-full);
+  font-family: 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 8px 8px 8px 0;
+  transition: var(--transition);
+  cursor: pointer;
+  text-decoration: none;
+}
+.game-btn:hover {
+  background: rgba(245,197,24,0.12);
+  transform: translateY(-2px);
+}
+
+/* Tombol video */
+.video-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,50,50,0.15);
+  color: #ff6b6b;
+  border: 2px solid rgba(255,50,50,0.4);
+  padding: 12px 28px;
+  border-radius: var(--radius-full);
+  font-family: 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 8px 8px 8px 0;
+  transition: var(--transition);
+  cursor: pointer;
+  text-decoration: none;
+}
+.video-btn:hover {
+  background: rgba(255,50,50,0.25);
+  transform: translateY(-2px);
+}
+
+/* Area aksi (kuis, game, video) */
+.aksi-area {
+  margin-top: 24px;
+  padding: 20px;
+  background: rgba(245,197,24,0.05);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.aksi-area-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-family: 'Trebuchet MS', sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+/* Garis pemisah sub-bab */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 36px 0;
+}
+
+/* Navigasi bawah (Sebelumnya / Selanjutnya) */
+.nav-bottom {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  gap: 12px;
+}
+.nav-bottom .btn { min-width: 140px; text-align: center; }
+
+/* ============================================================
+   PROGRESS / JEJAK BELAJAR
+   ============================================================ */
+
+/* Widget progress kecil di sidebar */
+.progress-widget {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(245,197,24,0.04);
+}
+.progress-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: 'Trebuchet MS', sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.progress-pct {
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+/* Track progress bar */
+.progress-track {
+  background: rgba(255,255,255,0.1);
+  border-radius: var(--radius-full);
+  height: 8px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--accent-dark), var(--accent-light));
+  transition: width 0.5s ease;
+}
+.progress-done-text {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Badge "Selesai" di header konten */
+.done-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(76,175,80,0.15);
+  color: #4caf50;
+  border: 1px solid rgba(76,175,80,0.4);
+  border-radius: var(--radius-full);
+  padding: 5px 14px;
+  font-size: 0.8rem;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  margin-left: 12px;
+}
+
+/* Tombol "Tandai Selesai" */
+.mark-done-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(76,175,80,0.1);
+  color: #4caf50;
+  border: 2px solid rgba(76,175,80,0.5);
+  padding: 10px 22px;
+  border-radius: var(--radius-full);
+  font-family: 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.mark-done-btn:hover {
+  background: rgba(76,175,80,0.2);
+  transform: translateY(-2px);
+}
+.mark-done-btn.done {
+  background: rgba(76,175,80,0.2);
+  color: #4caf50;
+  border-color: #4caf50;
+}
+
+/* Header halaman belajar */
+.lms-topbar {
+  background: var(--primary-dark);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.lms-topbar-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lms-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: var(--transition);
+}
+.lms-back-btn:hover { opacity: 0.8; }
+
+/* Toggle sidebar mobile */
+.sidebar-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: 'Trebuchet MS', sans-serif;
+}
+
+/* ============================================================
+   RESPONSIVE – belajar.html
+   ============================================================ */
+@media (max-width: 860px) {
+  /* Di mobile, konten-wrap jadi kolom */
+  .lms-content-wrap {
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+  /* Sidebar lipat/buka di mobile */
+  .lms-sidebar {
+    width: 100%;
+    height: auto;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .lms-sidebar.open { max-height: 2400px; }
+  /* Konten mengisi layar di mobile */
+  .lms-content {
+    padding: 24px 16px;
+    max-width: 100%;
+    height: auto;
+    overflow-y: visible;
+  }
+  .sidebar-toggle { display: block; }
+  .nav-bottom { flex-direction: column; }
+  .nav-bottom .btn { width: 100%; }
+}
